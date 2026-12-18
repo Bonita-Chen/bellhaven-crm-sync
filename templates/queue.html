@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_progress.html" %}
+
+<div class="bar">
+  <h2 style="margin:0 8px 0 0">{{ {'pending':'Review queue','escalated':'Escalated (referred for review)'}.get(show, 'Needs attention') }} · {{ total }}</h2>
+  <a class="chip {{ 'active' if show == 'pending' }}" href="{{ url_for('queue') }}">Pending</a>
+  <a class="chip {{ 'active' if show == 'escalated' }}" href="{{ url_for('queue', show='escalated') }}">Escalated</a>
+  <a class="chip {{ 'active' if show == 'attention' }}" href="{{ url_for('queue', show='attention') }}">Failed / partial / stale</a>
+  <form method="post" action="{{ url_for('run_pipeline') }}" style="margin-left:auto"
+    {% if not IS_DEMO %}onsubmit="return confirm('Run the pipeline now? It READS the Bellhaven website and Clipboard\'s assessment CRM (no CRM writes) and adds or refreshes proposals in the assessment review queue.');"{% endif %}>
+    <button type="submit">Run pipeline now</button></form>
+</div>
+{% if last_run %}
+<div class="runsum">
+  Last run #{{ last_run.id }} · {{ last_run.finished_at }} ·
+  <b>{{ last_run.sites }}</b> website communities · <b>{{ last_run.accounts }}</b> CRM accounts scanned ·
+  <b>{{ last_run.clean_matches if last_run.clean_matches is not none else '?' }}</b> clean matches (no change) ·
+  {{ last_run.message }}{% if not last_run.off_website_enabled %} · <span style="color:var(--warn)">off-website check skipped (scrape incomplete)</span>{% endif %}
+</div>
+{% else %}<div class="runsum">No runs yet. Click <em>Run pipeline now</em>.</div>{% endif %}
+
+<div class="bar">
+  <span class="sub">Type:</span>
+  <a class="chip {{ 'active' if not cat }}" href="{{ url_for('queue', show=show, sort=sort, team=team) }}">All ({{ total }})</a>
+  {% for c, n in counts %}<a class="chip {{ 'active' if cat == c }}" href="{{ url_for('queue', cat=c, show=show, sort=sort, team=team) }}">{{ c }} ({{ n }})</a>{% endfor %}
+</div>
+<div class="bar">
+  <span class="sub">Sort:</span>
+  <a class="chip {{ 'active' if sort == 'risk' }}" href="{{ url_for('queue', show=show, cat=cat, team=team, sort='risk') }}">Highest business risk first</a>
+  <a class="chip {{ 'active' if sort == 'type' }}" href="{{ url_for('queue', show=show, cat=cat, team=team, sort='type') }}">By type</a>
+  {% if show == 'escalated' %}
+    <span class="sub" style="margin-left:12px">Team:</span>
+    <a class="chip {{ 'active' if not team }}" href="{{ url_for('queue', show=show, cat=cat, sort=sort) }}">All</a>
+    {% for t in TEAMS %}<a class="chip {{ 'active' if team == t }}" href="{{ url_for('queue', show=show, cat=cat, sort=sort, team=t) }}">{{ t }}</a>{% endfor %}
+  {% endif %}
+</div>
+
+{% for p in proposals %}{% include "_card.html" %}{% else %}<p>Nothing here.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,5 @@
+# Daily run at 06:17 local time on the machine that hosts the review app.
+# The pipeline only scrapes, reads the CRM and queues proposals; it never writes to the CRM.
+# BELLHAVEN_MODE=assessment is required: without it the pipeline runs on the synthetic demo data.
+# Install with:  crontab -e   (then paste the line below, adjusting the path)
+17 6 * * * cd /path/to/bellhaven-sync && mkdir -p logs && BELLHAVEN_MODE=assessment .venv/bin/python -m bellhaven_sync.pipeline >> logs/pipeline.log 2>&1

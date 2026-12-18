@@ -1,0 +1,15 @@
+# secrets and personal config
+.env
+# all review data: demo + assessment databases, demo CRM file, run snapshots
+data/
+logs/
+# real assessment snapshot + tests that use it (local only)
+tests/local_real/
+_to_delete/
+# python / OS
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

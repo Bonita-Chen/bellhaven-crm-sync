@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Preview: override of #{{ p.id }}</h2>
+<p class="sub">Rebuilt by the server from your edits using the latest CRM data. The billing rule was re-checked.
+  Nothing has been written yet.</p>
+
+<table>
+  <tr><th style="width:200px">Original recommendation</th><td>{{ p.title }}</td></tr>
+  <tr><th>Your change</th><td>
+    Resolution: <b>{{ edits.resolution }}</b>
+    {% for f, v in edits['values'].items() %}<br>{{ label(f) }}: “{{ v.recommended }}” → “{{ v.reviewer }}”{% endfor %}
+    {% if edits.excluded %}<br>Left unchanged: {{ edits.excluded|map('replace','billing_','')|join(', ') }}{% endif %}
+    {% if edits.note %}<br>Note: {{ edits.note }}{% endif %}
+  </td></tr>
+  <tr><th>Override reason</th><td>{{ r.evidence.override_reason }}</td></tr>
+</table>
+
+{% set p = r %}
+<div class="card">
+  <div class="head"><h3>{{ r.title }}</h3>
+    <span class="badge lvl-{{ r.risk }}">Business risk: {{ r.risk }}</span><span class="cat">Reviewer override</span></div>
+  <div class="body">
+    <div class="explain"><b>If you approve</b><span>{{ r.explain.approve }}</span></div>
+    {% include "_evidence.html" %}
+  </div>
+  <form class="actions" method="post" action="{{ url_for('approve_override', pid=request.view_args.pid) }}">
+    {% for k, v in form.items() %}{% if not k.startswith('confirm__') and k not in ('phash', 'reviewer_seen') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+    <input type="hidden" name="phash" value="{{ phash }}">
+    <input type="hidden" name="reviewer_seen" value="{{ reviewer or '' }}">
+    <div class="checks">
+      <div><strong>Checked by the system</strong>
+        <ul>{% for lbl, state, why in r.check.system %}<li class="ck-{{ state }}">{{ lbl }} <span class="sub">— {{ why }}</span></li>{% endfor %}</ul></div>
+      <div class="human"><strong>Your confirmation (required)</strong>
+        {% for key, lbl in r.check.human %}<label><input type="checkbox" name="confirm__{{ key }}" value="1"> {{ lbl }}</label>{% endfor %}</div>
+    </div>
+    <div class="act-row">
+      <button class="approve" onclick="this.disabled=true; this.form.submit();">Approve revised change & write to CRM</button>
+      <button formaction="{{ url_for('edit', pid=request.view_args.pid) }}" formmethod="get">Back to edit</button>
+      <a class="btn" href="{{ url_for('queue') }}">Cancel (no change)</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

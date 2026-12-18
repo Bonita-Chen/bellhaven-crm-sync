@@ -1,0 +1,10 @@
+<div class="progress">
+  <div class="ptrack"><div class="pfill" style="width: {{ prog.pct }}%"></div></div>
+  <div class="pstats">
+    <strong>Review progress {{ prog.done }} / {{ prog.reviewable }} decided ({{ prog.pct }}%)</strong>
+    {% for s, n in prog.counts.items() %}
+      <a class="chip st-{{ s }}" href="{{ url_for('queue') if s == 'pending' else url_for('queue', show='escalated') if s == 'escalated' else url_for('history', status=s) }}">{{ s|capitalize }} {{ n }}</a>
+    {% endfor %}
+    <span class="sub">Review statuses live in this app. CRM account statuses change only through approved writes.</span>
+  </div>
+</div>

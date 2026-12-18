@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Proposal #{{ p.id }} · audit trail</h2>
+{% include "_card.html" %}
+
+<h3>Lineage</h3>
+<table>
+  <tr><th style="width:50px">#</th><th style="width:auto">Proposal</th><th style="width:100px">Origin</th><th style="width:110px">Review status</th><th style="width:auto">Override reason / reviewer modifications</th><th style="width:auto">Execution result</th></tr>
+  {% for f in family %}
+  <tr>
+    <td><a href="{{ url_for('detail', pid=f.id) }}">{{ f.id }}</a></td>
+    <td>{{ f.title }}<div class="sub">{{ f.category }}</div></td>
+    <td>{{ 'system recommendation' if f.origin == 'system' else 'reviewer override of #' ~ f.parent_proposal_id }}</td>
+    <td class="status {{ f.status }}">{{ f.status }}</td>
+    <td class="sub">{% if f.override_reason %}<b>{{ f.override_reason }}</b><br>{% endif %}{% if f.edits %}{{ f.edits|tojson }}{% endif %}
+      {% if f.reject_reason %}Rejected: <b>{{ f.reject_reason }}</b>{% endif %}{% if f.reviewer_note %}<br>{{ f.reviewer_note }}{% endif %}
+      {% if f.confirmations %}<br>Confirmed: {{ f.confirmations.values()|join('; ') }}{% endif %}</td>
+    <td class="sub">{% if f.result and f.result.log %}{% for e in f.result.log %}step {{ e.step }}: {{ e.op }} <a href="{{ crm_url(e.account_id) }}" target="_blank">{{ e.account_id }}</a>{% if e.skipped %} ({{ e.skipped }}){% endif %}{% if e.verified %} ✓ verified{% endif %}<br>{% endfor %}{% endif %}
+      {% if f.result and f.result.error %}<span style="color:var(--err)">{{ f.result.error }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if escs %}
+<h3>Escalations</h3>
+<table><tr><th style="width:auto">Team</th><th style="width:auto">Reason</th><th style="width:auto">Notes</th><th style="width:auto">Opened</th><th style="width:auto">State</th><th style="width:auto">Resolution</th></tr>
+  {% for e in escs %}<tr><td>{{ e.team }}</td><td>{{ e.reason }}</td><td>{{ e.notes }}</td><td class="sub">{{ e.created_at }}</td><td>{{ e.state }}</td><td class="sub">{{ e.resolution or '' }} {{ e.closed_at or '' }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+{% if decided %}
+<h3>Decisions remembered for future runs</h3>
+<p class="sub">A later run hides a field change only if it matches one of these exactly (same record, field, current value and target value).</p>
+<table><tr><th style="width:auto">Record</th><th style="width:auto">Field</th><th style="width:auto">From</th><th style="width:auto">To</th><th style="width:auto">Decision</th></tr>
+  {% for d in decided %}<tr><td><code>{{ d.subject }}</code></td><td>{{ label(d.field) }}</td><td>{{ d.from_value }}</td><td>{{ d.to_value }}</td><td>{{ d.decision }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h3>Event log</h3>
+<p class="sub">Bold names are human decisions (self-reported reviewer names); grey italics are automated events.</p>
+<table><tr><th style="width:150px">When (UTC)</th><th style="width:120px">Event</th><th style="width:170px">By</th><th style="width:auto">Details</th></tr>
+  {% for e in evs %}<tr><td class="sub">{{ e.at }}</td><td>{{ e.event }}</td><td class="{{ 'by-human' if e.human else 'by-system' }}">{{ e.by }}</td><td class="sub">{{ e.data|tojson }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

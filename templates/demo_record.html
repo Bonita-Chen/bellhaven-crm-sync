@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p class="sub">Read-only view of the local demo data (stands in for Clipboard's CRM browser / the Bellhaven website).</p>
+{% if rec %}
+<table>
+  {% for k, v in rec.items() %}
+  <tr><th style="width:220px">{{ label(k) }} <div class="sub"><code>{{ k }}</code></div></th>
+    <td>{% if k in ('parent_id','chow_current_account','duplicate_of_account') and v %}<a href="{{ url_for('demo_crm', aid=v) }}">{{ v }}</a>
+        {% elif k == 'note' %}<pre style="white-space:pre-wrap;margin:0;font:inherit">{{ v }}</pre>
+        {% else %}{{ v if v is not none else '(empty)' }}{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% if people is not none %}<h3>Contacts</h3>
+<ul>{% for c in people %}<li>{{ c.name }} ({{ c.title }}){{ '' if c.is_active else ' (inactive)' }}</li>{% else %}<li>none</li>{% endfor %}</ul>{% endif %}
+<p><a href="{{ url_for('demo_crm') }}">← All demo CRM accounts</a></p>
+{% endif %}
+{% if accounts %}
+<table>
+  <tr><th style="width:auto">Account</th><th style="width:auto">Name</th><th style="width:auto">Parent company</th><th style="width:auto">CRM status</th><th style="width:auto">Links</th><th style="width:auto">Updated</th></tr>
+  {% for a in accounts %}
+  <tr><td><a href="{{ url_for('demo_crm', aid=a.account_id) }}"><code>{{ a.account_id }}</code></a></td><td>{{ a.name }}</td>
+    <td>{{ short_parent(a.parent_name) if a.parent_name else '' }}</td><td>{{ a.status }}</td>
+    <td class="sub">{% if a.chow_current_account %}CHOW → {{ a.chow_current_account }} {% endif %}{% if a.duplicate_of_account %}duplicate of {{ a.duplicate_of_account }}{% endif %}</td>
+    <td class="sub">{{ a.updated_at }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

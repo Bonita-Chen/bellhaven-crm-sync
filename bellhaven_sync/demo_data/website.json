@@ -1,0 +1,371 @@
+[
+ {
+  "slug": "/communities/bellhaven-of-oak-harbor",
+  "url": "/demo/communities/bellhaven-of-oak-harbor",
+  "name": "Bellhaven of Oak Harbor",
+  "street": "215 W Water St",
+  "city": "Oak Harbor",
+  "state": "OH",
+  "zip": "43449",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Joan Reyes",
+  "phone": "(419) 555-1101",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-bowling-green",
+  "url": "/demo/communities/bellhaven-of-bowling-green",
+  "name": "Bellhaven of Bowling Green",
+  "street": "1020 N Main St",
+  "city": "Bowling Green",
+  "state": "OH",
+  "zip": "43402",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Ravi Patel",
+  "phone": "(419) 555-1102",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-fremont",
+  "url": "/demo/communities/bellhaven-of-fremont",
+  "name": "Bellhaven of Fremont",
+  "street": "1440 Hayes Ave",
+  "city": "Fremont",
+  "state": "OH",
+  "zip": "43420",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Ellen Brandt",
+  "phone": "(419) 555-1103",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-meadows-of-bryan",
+  "url": "/demo/communities/bellhaven-meadows-of-bryan",
+  "name": "Bellhaven Meadows of Bryan",
+  "street": "820 E High St",
+  "city": "Bryan",
+  "state": "OH",
+  "zip": "43506",
+  "offerings": [
+   "Assisted Living",
+   "Memory Support"
+  ],
+  "administrator": "Greg Holt",
+  "phone": "(419) 555-1104",
+  "complete": true,
+  "discovered_via": "linked from / only"
+ },
+ {
+  "slug": "/communities/bellhaven-of-norwalk",
+  "url": "/demo/communities/bellhaven-of-norwalk",
+  "name": "Bellhaven of Norwalk",
+  "street": "300 Benedict Ave",
+  "city": "Norwalk",
+  "state": "OH",
+  "zip": "44857",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Nina Ferris",
+  "phone": "(419) 555-1105",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-galion",
+  "url": "/demo/communities/bellhaven-of-galion",
+  "name": "Bellhaven of Galion",
+  "street": "455 Harding Way W",
+  "city": "Galion",
+  "state": "OH",
+  "zip": "44833",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Omar Daley",
+  "phone": "(419) 555-1106",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-bucyrus",
+  "url": "/demo/communities/bellhaven-of-bucyrus",
+  "name": "Bellhaven of Bucyrus",
+  "street": "1530 E Mansfield St",
+  "city": "Bucyrus",
+  "state": "OH",
+  "zip": "44820",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Lena Moss",
+  "phone": "(419) 555-1107",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-willow-glen",
+  "url": "/demo/communities/bellhaven-willow-glen",
+  "name": "Bellhaven Willow Glen",
+  "street": "77 Willow Glen Dr",
+  "city": "Wapakoneta",
+  "state": "OH",
+  "zip": "45895",
+  "offerings": [
+   "Memory Support"
+  ],
+  "administrator": "Ana Ruiz",
+  "phone": "(419) 555-1108",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-rehabilitation--nursing-of-sidney",
+  "url": "/demo/communities/bellhaven-rehabilitation--nursing-of-sidney",
+  "name": "Bellhaven Rehabilitation & Nursing of Sidney",
+  "street": "1200 Fair Rd",
+  "city": "Sidney",
+  "state": "OH",
+  "zip": "45365",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Tom Kerr",
+  "phone": "(937) 555-1109",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-urbana",
+  "url": "/demo/communities/bellhaven-of-urbana",
+  "name": "Bellhaven of Urbana",
+  "street": "940 Scioto St",
+  "city": "Urbana",
+  "state": "OH",
+  "zip": "43078",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Rita Vance",
+  "phone": "(937) 555-1110",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-van-wert",
+  "url": "/demo/communities/bellhaven-of-van-wert",
+  "name": "Bellhaven of Van Wert",
+  "street": "1175 Ervin Rd",
+  "city": "Van Wert",
+  "state": "OH",
+  "zip": "45891",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Carl Young",
+  "phone": "(419) 555-1111",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-gardens-of-delphos",
+  "url": "/demo/communities/bellhaven-gardens-of-delphos",
+  "name": "Bellhaven Gardens of Delphos",
+  "street": "601 Elida Ave",
+  "city": "Delphos",
+  "state": "OH",
+  "zip": "45833",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Ivy Chen",
+  "phone": "(419) 555-1112",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-greenville",
+  "url": "/demo/communities/bellhaven-of-greenville",
+  "name": "Bellhaven of Greenville",
+  "street": "5100 Sebring Warner Rd",
+  "city": "Greenville",
+  "state": "OH",
+  "zip": "45331",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Martin Osei",
+  "phone": "(937) 555-1113",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-piqua",
+  "url": "/demo/communities/bellhaven-of-piqua",
+  "name": "Bellhaven of Piqua",
+  "street": "1840 W High St",
+  "city": "Piqua",
+  "state": "OH",
+  "zip": "45356",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Sara Lund",
+  "phone": "(937) 555-1114",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-troy",
+  "url": "/demo/communities/bellhaven-of-troy",
+  "name": "Bellhaven of Troy",
+  "street": "512 Crestview Dr",
+  "city": "Troy",
+  "state": "OH",
+  "zip": "45373",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Paul Iverson",
+  "phone": "(937) 555-1115",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-xenia",
+  "url": "/demo/communities/bellhaven-of-xenia",
+  "name": "Bellhaven of Xenia",
+  "street": "60 Country Club Dr",
+  "city": "Xenia",
+  "state": "OH",
+  "zip": "45385",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Kim Abbott",
+  "phone": "(937) 555-1116",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-wauseon",
+  "url": "/demo/communities/bellhaven-of-wauseon",
+  "name": "Bellhaven of Wauseon",
+  "street": "303 W Elm St",
+  "city": "Wauseon",
+  "state": "OH",
+  "zip": "43567",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Beth Lowe",
+  "phone": "(419) 555-1117",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/cedar-bluff-manor",
+  "url": "/demo/communities/cedar-bluff-manor",
+  "name": "Cedar Bluff Manor",
+  "street": "710 Glenwood Ave",
+  "city": "Napoleon",
+  "state": "OH",
+  "zip": "43545",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Jon Petrie",
+  "phone": "(419) 555-1118",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-at-lakeview-commons",
+  "url": "/demo/communities/bellhaven-at-lakeview-commons",
+  "name": "Bellhaven at Lakeview Commons",
+  "street": "2400 Industrial Pkwy",
+  "city": "Marysville",
+  "state": "OH",
+  "zip": "43040",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Lisa Hart",
+  "phone": "(937) 555-1119",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-lexington",
+  "url": "/demo/communities/bellhaven-of-lexington",
+  "name": "Bellhaven of Lexington",
+  "street": "3100 Tates Creek Rd",
+  "city": "Lexington",
+  "state": "KY",
+  "zip": "40502",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Dee Mott",
+  "phone": "(859) 555-1120",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-new-lexington",
+  "url": "/demo/communities/bellhaven-of-new-lexington",
+  "name": "Bellhaven of New Lexington",
+  "street": "300 N Main St",
+  "city": "New Lexington",
+  "state": "OH",
+  "zip": "43764",
+  "offerings": [
+   "Short-Term Rehabilitation & Nursing"
+  ],
+  "administrator": "Ed Pryor",
+  "phone": "(740) 555-1121",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-st-marys",
+  "url": "/demo/communities/bellhaven-of-st-marys",
+  "name": "Bellhaven of St. Marys",
+  "street": "1100 Indiana Ave",
+  "city": "St. Marys",
+  "state": "OH",
+  "zip": "45885",
+  "offerings": [
+   "Memory Support"
+  ],
+  "administrator": "Gus Ward",
+  "phone": "(419) 555-1127",
+  "complete": true,
+  "discovered_via": "directory"
+ },
+ {
+  "slug": "/communities/bellhaven-of-minster",
+  "url": "/demo/communities/bellhaven-of-minster",
+  "name": "Bellhaven of Minster",
+  "street": "275 S Hanover St",
+  "city": "Minster",
+  "state": "OH",
+  "zip": "45865",
+  "offerings": [
+   "Assisted Living"
+  ],
+  "administrator": "Mae Fox",
+  "phone": "(419) 555-1128",
+  "complete": true,
+  "discovered_via": "directory"
+ }
+]

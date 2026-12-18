@@ -1,0 +1,99 @@
+{% set ev = p.evidence %}
+{% set site = ev.site %}
+
+<div class="ids">
+  {% if site %}<span>Source: <a href="{{ site.url }}" target="_blank">{{ site.url }}</a>
+    {% if site.retrieved_at %}<span class="sub">(retrieved {{ site.retrieved_at }})</span>{% endif %}
+    {% if site.discovered_via and site.discovered_via != 'directory' %}<span class="tag">{{ site.discovered_via }}</span>{% endif %}</span>{% endif %}
+  {% for a in ev.accounts %}<span>CRM account: <a href="{{ crm_url(a.account_id) }}" target="_blank"><code>{{ a.account_id }}</code></a></span>{% endfor %}
+</div>
+
+{% if ev.diff %}
+<div>
+  <strong>Before → after</strong>{% if p.payload.actions|length > 1 %} <span class="sub">(executed in this order; nothing outside these rows is written)</span>{% endif %}
+  <table class="diff-table">
+    <tr><th style="width:44px">Step</th><th style="width:150px">Record</th><th style="width:190px">Field</th><th style="width:auto">Before</th><th style="width:auto">After</th></tr>
+    {% for d in ev.diff %}
+    <tr>
+      <td>{{ d.step }}</td>
+      <td>{% if d.target == 'new account' %}<em>new account</em>{% else %}<code>{{ d.target }}</code>{% endif %}</td>
+      <td>{% set f = d.field %}{% if TIPS.get(f) %}<abbr title="{{ TIPS[f] }}">{{ label(f) }}</abbr>{% else %}{{ label(f) }}{% endif %}</td>
+      <td class="before">{{ d.before }}</td>
+      <td class="after">{{ d.after }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if p.kind == 'chow_create' %}
+<div class="chow">
+  <strong>Ownership change (CHOW) execution preview</strong>
+  <ol>
+    <li>Re-read the old account <code>{{ ev.accounts[0].account_id }}</code>. Stop if its parent company, total revenue ({{ money(ev.accounts[0].lifetime_revenue) }}) or unpaid balance ({{ money(ev.accounts[0].outstanding_ar) }}) changed.</li>
+    <li>Look for an existing account at {{ site.street }}, {{ site.zip }} under Bellhaven and reuse it if found. Otherwise <b>create</b> one (rows above).</li>
+    <li>Read back the new account: name and parent company must match.</li>
+    <li>On the old account, set <b>only</b> "New account after ownership change" to the new account.</li>
+    <li>Read back the old account: link set; parent company, total revenue and unpaid balance unchanged. Only then mark it approved.</li>
+  </ol>
+  <div class="sub">The old account keeps its parent company ({{ short_parent(ev.accounts[0].parent_name) }}), name, address, status, note and billing fields. If step 4 fails, the new account ID is logged and Retry resumes from it.</div>
+</div>
+{% endif %}
+
+<table>
+  <tr>
+    <th></th>
+    {% if site %}<th style="width:auto">Bellhaven website</th>{% endif %}
+    {% for a in ev.accounts %}
+      <th style="width:auto">CRM {{ 'record kept' if loop.first and ev.accounts|length > 1 and p.kind not in ('mark_duplicate','chow_link') else 'record' }}
+        <div class="sub"><code>{{ a.account_id }}</code></div></th>
+    {% endfor %}
+  </tr>
+  {% for key, field in FIELDS %}
+  <tr>
+    <th>{{ label(field) }}</th>
+    {% if site %}<td>{{ site[key] or '' }}</td>{% endif %}
+    {% for a in ev.accounts %}
+      {% set v = a[field] or '' %}
+      <td class="{{ 'diff' if site and (v|string|lower|replace('.','')) != ((site[key] or '')|string|lower|replace('.','')) else '' }}">{{ v }}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  <tr><th>{{ label('care_type') }}</th>{% if site %}<td>{{ site.offerings|join(', ') }}</td>{% endif %}{% for a in ev.accounts %}<td>{{ a.care_type }}</td>{% endfor %}</tr>
+  <tr><th><abbr title="{{ TIPS.parent_id }}">{{ label('parent_id') }}</abbr></th>{% if site %}<td>Bellhaven Senior Living</td>{% endif %}{% for a in ev.accounts %}<td class="{{ 'diff' if site and 'Bellhaven Senior Living' not in (a.parent_name or '') else '' }}">{{ short_parent(a.parent_name) }}</td>{% endfor %}</tr>
+  <tr><th><abbr title="{{ TIPS.status }}">{{ label('status') }}</abbr></th>{% if site %}<td>Listed</td>{% endif %}{% for a in ev.accounts %}<td>{{ a.status }}</td>{% endfor %}</tr>
+  <tr><th><abbr title="{{ TIPS.lifetime_revenue }}">{{ label('lifetime_revenue') }}</abbr></th>{% if site %}<td></td>{% endif %}{% for a in ev.accounts %}<td>{{ money(a.lifetime_revenue) }}</td>{% endfor %}</tr>
+  <tr><th><abbr title="{{ TIPS.outstanding_ar }}">{{ label('outstanding_ar') }}</abbr></th>{% if site %}<td></td>{% endif %}{% for a in ev.accounts %}<td>{{ money(a.outstanding_ar) }}</td>{% endfor %}</tr>
+  {% if ev.contacts %}
+  <tr><th>Active contacts</th>{% if site %}<td>Administrator: {{ site.administrator or '' }}</td>{% endif %}{% for a in ev.accounts %}<td>{% for c in ev.contacts.get(a.account_id, []) %}{{ c.name }} ({{ c.title }}){{ '; ' if not loop.last }}{% else %}none{% endfor %}</td>{% endfor %}</tr>
+  {% endif %}
+  {% if ev.accounts and (ev.accounts|selectattr('note')|list) %}
+  <tr><th>{{ label('note') }}</th>{% if site %}<td></td>{% endif %}{% for a in ev.accounts %}<td class="sub">{{ a.note }}</td>{% endfor %}</tr>
+  {% endif %}
+</table>
+
+<div>
+  <strong>Why the system proposes this</strong>
+  <ul>{% for s in ev.signals %}<li>{{ s }}</li>{% endfor %}</ul>
+  <strong>Alternative match candidates</strong>
+  {% if ev.near_misses or ev.accounts|length > 1 %}
+  <ul>
+    {% if ev.accounts|length > 1 and p.kind not in ('mark_duplicate','chow_link') %}
+      {% for a in ev.accounts[1:] %}<li><a href="{{ crm_url(a.account_id) }}" target="_blank">{{ a.name }}</a> <code>{{ a.account_id }}</code> ({{ short_parent(a.parent_name) }}): same address, handled in its own duplicate/ownership proposal</li>{% endfor %}
+    {% endif %}
+    {% for n in ev.near_misses %}
+    <li><a href="{{ crm_url(n.account.account_id) }}" target="_blank">{{ n.account.name }}</a> <code>{{ n.account.account_id }}</code>
+      ({{ n.account.billing_street }}, {{ n.account.billing_city }}, {{ n.account.billing_state }}; {{ short_parent(n.account.parent_name) }}): ruled out, {{ n.why }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="sub">None found across the full CRM (similar name in the same city, or very similar name anywhere).</div>{% endif %}
+</div>
+
+{% if ev.sop %}<div class="sop"><strong>Billing rule (CHOW SOP):</strong> {{ ev.sop }}</div>{% endif %}
+
+<details class="tech"><summary>Technical details</summary>
+  <div>Proposal type <code>{{ p.kind }}</code>{% if p.issue_key %} · issue <code>{{ p.issue_key }}</code>{% endif %}{% if p.fingerprint %} · fingerprint <code>{{ p.fingerprint }}</code>{% endif %}</div>
+  <div>API calls on approve:</div>
+  <ul class="plan">{% for line in p.payload.plan %}<li><code>{{ line }}</code></li>{% endfor %}</ul>
+  {% if ev.diff %}<div>Raw fields: {% for d in ev.diff %}<code>{{ d.field }}</code>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+</details>

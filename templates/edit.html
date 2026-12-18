@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit proposal #{{ p.id }}</h2>
+<p class="sub">Use this when you agree there is a discrepancy but not with the recommended fix. You can only change the
+  values shown here. The parent company, billing fields and ownership/duplicate links are set by the business rules
+  and can't be edited. Address fields identify the facility, so they can't be retyped (a correction can only be left
+  out). To defer an ownership change (CHOW), use <i>Refer for review</i> or <i>Reject</i>: those never touch the CRM.
+  Nothing is written until you approve the preview on the next page.</p>
+{% if errors %}<div class="flash err"><ul class="err-list">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+
+<div class="card"><div class="head"><h3>Original recommendation: {{ p.title }}</h3><span class="cat">{{ p.category }}</span></div>
+  <div class="body"><div class="explain">
+    <b>What happened?</b><span>{{ p.explain.what }}</span><b>Recommended</b><span>{{ p.explain.approve }}</span></div></div></div>
+
+<form method="post" action="{{ url_for('preview', pid=p.id) }}" class="card"><div class="body">
+  <input type="hidden" name="version" value="{{ p.version }}">
+  <input type="hidden" name="reviewer_seen" value="{{ reviewer or '' }}">
+  {% if opt.resolutions %}
+  <div><strong>Resolution</strong>
+    <label style="display:block"><input type="radio" name="resolution" value="recommended" {{ 'checked' if form.get('resolution','recommended') == 'recommended' }}> Keep the recommended action (optionally edit it below)</label>
+    {% for key, text in opt.resolutions.items() %}
+      <label style="display:block"><input type="radio" name="resolution" value="{{ key }}" {{ 'checked' if form.get('resolution') == key }}> {{ text }} <span class="tag">CRM change</span></label>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if opt.fields %}
+  <div><strong>Proposed values</strong> <span class="sub">(only used with "Keep the recommended action")</span>
+    <table>
+      <tr><th style="width:auto">Field</th><th style="width:auto">Value to write</th>{% if opt.fields[0].excludable %}<th style="width:110px">Leave unchanged</th>{% endif %}</tr>
+      {% for f in opt.fields %}
+      {% set vkey = 'value__' ~ f.step ~ '__' ~ f.field %}{% set xkey = 'exclude__' ~ f.step ~ '__' ~ f.field %}
+      <tr><td>{{ f.label }}</td>
+        <td>{% if not f.editable %}{{ f.value }} <span class="sub">(from the website; can't be retyped)</span>
+            {% elif f.choices %}<select name="{{ vkey }}">{% for c in f.choices %}<option {{ 'selected' if form.get(vkey, f.value) == c }}>{{ c }}</option>{% endfor %}</select>
+            {% else %}<input type="text" name="{{ vkey }}" value="{{ form.get(vkey, f.value) }}" style="width:100%">{% endif %}</td>
+        {% if f.excludable %}<td><input type="checkbox" name="{{ xkey }}" value="1" {{ 'checked' if form.get(xkey) }}></td>{% endif %}
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+
+  {% for n in opt.notes %}
+  <div><strong>CRM note for the recommended action</strong> <span class="sub">(used only with "Keep the recommended action"; appended to the account's note, dated)</span>
+    <input type="text" name="note__{{ n.step }}" value="{{ form.get('note__' ~ n.step, n.value) }}" style="width:100%"></div>
+  {% endfor %}
+  {% if opt.resolutions %}<div><strong>CRM note for an alternative resolution</strong> <span class="sub">(optional; leave blank for a note generated from the final action and your reason, shown in the preview)</span>
+    <input type="text" name="resolution_note" value="{{ form.get('resolution_note', '') }}" style="width:100%"></div>{% endif %}
+
+  <div><strong>Why are you overriding the recommendation? (required)</strong>
+    <input type="text" name="override_reason" value="{{ form.get('override_reason','') }}" style="width:100%" placeholder="e.g. Billing confirmed the duplicate still receives invoices; keep it for now"></div>
+</div>
+<div class="actions"><div class="act-row">
+  <button class="approve" type="submit">Preview revised change</button>
+  <a class="btn" href="{{ url_for('queue') }}#p{{ p.id }}">Cancel</a>
+</div></div>
+</form>
+{% endblock %}

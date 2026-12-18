@@ -1,0 +1,80 @@
+{# One proposal: explanation, ratings, evidence, checklist and the reviewer's actions. Expects `p`. #}
+<div class="card" id="p{{ p.id }}">
+  <div class="head">
+    <h3><a href="{{ url_for('detail', pid=p.id) }}" style="color:inherit;text-decoration:none">#{{ p.id }}</a> · {{ p.title }}</h3>
+    <span class="badge conf" title="{{ p.conf_why|join('; ') }}">Match confidence: {{ p.conf }}</span>
+    <span class="badge lvl-{{ p.risk }}" title="{{ p.risk_why|join('; ') }}">Business risk: {{ p.risk }}</span>
+    <span class="cat {{ 'sop' if 'SOP' in p.category or 'Billing' in p.category else 'dup' if 'Duplicate' in p.category else 'cos' if 'formatting' in p.category else '' }}">{{ p.category }}</span>
+    {% if p.status not in ('pending',) %}<span class="status {{ p.status }}">Review status: {{ p.status }}</span>{% endif %}
+  </div>
+  <div class="body">
+    {% if p.recovery and not p.obsolete %}
+    <div class="flash err" style="margin:0">
+      {% for c in p.recovery.confirmed %}<div>✓ {{ c }}</div>{% endfor %}
+      <div><b>Not confirmed:</b> {{ p.recovery.issue }}</div>
+      <div><b>Next:</b> {{ p.recovery.next }}</div>
+      {% if p.result.error %}<details><summary class="sub">Technical details</summary><code>{{ p.result.error }}</code></details>{% endif %}
+    </div>
+    {% elif p.result and p.result.error %}<div class="flash err" style="margin:0">Last attempt: {{ p.result.error }}</div>{% endif %}
+    {% if p.obsolete %}<div class="flash err" style="margin:0"><b>No longer supported.</b> The latest run no
+      longer proposes this change (the website or CRM changed, or the scrape was incomplete), so it can't be
+      {% if p.status == 'failed' %}retried. Its history is kept; a later run re-enables Retry if the same change applies
+      again.{% else %}approved or edited. The referral and its history are kept: close it with <i>Return to review
+      queue</i> (which retires it) or <i>Reject</i>.{% endif %}</div>{% endif %}
+    {% if p.blocking and p.status in ('pending','escalated','failed','partial') %}<div class="flash err" style="margin:0">
+      <b>Approval disabled:</b> {{ p.blocking|join('; ') }}. Refer it for review or reject it.</div>{% endif %}
+    {% if p.esc %}
+    <div class="esc"><b>Referred to {{ p.esc.team }}</b> · {{ p.esc.reason }} · {{ p.esc.created_at }}{% if p.esc.notes %}<br>{{ p.esc.notes }}{% endif %}
+      {% if p.evidence_changed %}<br><b style="color:var(--warn)">Evidence changed since it was referred. Re-check before deciding.</b>{% endif %}
+      <div class="sub">Referral is a workflow step in this app only. The CRM has not been changed.</div></div>
+    {% endif %}
+
+    <div class="explain">
+      <b>What happened?</b><span>{{ p.explain.what }}</span>
+      <b>Why does it matter?</b><span>{{ p.explain.why }}</span>
+      <b>If you approve</b><span>{{ p.explain.approve }}</span>
+    </div>
+    <div class="sub">Match confidence ({{ p.conf }}): {{ p.conf_why|join('; ') }}. Business risk ({{ p.risk }}): {{ p.risk_why|join('; ') }}.</div>
+
+    {% include "_evidence.html" %}
+  </div>
+
+  {% if p.status in ('pending', 'escalated', 'failed', 'partial') %}
+  <form class="actions" method="post">
+    <input type="hidden" name="back" value="{{ request.full_path }}#p{{ p.id }}">
+    <input type="hidden" name="version" value="{{ p.version }}">
+    <input type="hidden" name="reviewer_seen" value="{{ reviewer or '' }}">
+    <div class="checks">
+      <div><strong>Checked by the system</strong>
+        <ul>{% for lbl, state, why in p.check.system %}<li class="ck-{{ state }}">{{ lbl }} <span class="sub">— {{ why }}</span></li>{% endfor %}</ul>
+      </div>
+      <div class="human"><strong>Your confirmation (required to approve)</strong>
+        {% for key, lbl in p.check.human %}<label><input type="checkbox" name="confirm__{{ key }}" value="1"> {{ lbl }}</label>{% endfor %}
+      </div>
+    </div>
+    <div class="act-row">
+      {% if not p.obsolete and not p.blocking %}
+      {% if p.recovery and p.recovery.open_crm %}<a class="btn {{ 'approve' if p.recovery.secondary }}" href="{{ crm_url(p.recovery.open_crm) }}" target="_blank">Open CRM record</a>{% endif %}
+      <button class="{{ '' if p.recovery and p.recovery.secondary else 'approve' }}" formaction="{{ url_for('approve', pid=p.id) }}">{{ 'Approve & write to CRM' if p.status in ('pending','escalated') else (p.recovery.action if p.recovery else 'Retry (resumes from the completed steps)') }}</button>
+      {% endif %}
+      {% if p.status in ('pending','escalated') and p.can_edit and not p.obsolete %}<a class="btn" href="{{ url_for('edit', pid=p.id) }}">Edit proposal…</a>{% endif %}
+      <input type="text" name="note" placeholder="Reviewer note (optional, saved in this app)">
+    </div>
+    {% if p.status in ('pending','escalated') %}
+    <div class="act-row">
+      <select name="reason"><option value="">Reject reason…</option>{% for r in REJECT_REASONS %}<option>{{ r }}</option>{% endfor %}</select>
+      <button class="reject" formaction="{{ url_for('reject', pid=p.id) }}">Reject</button>
+      {% if p.status == 'pending' %}
+        <span style="margin-left:auto"></span>
+        <select name="team"><option value="">Refer to team…</option>{% for t in TEAMS %}<option>{{ t }}</option>{% endfor %}</select>
+        <select name="esc_reason"><option value="">Escalation reason…</option>{% for r in ESCALATION_REASONS %}<option>{{ r }}</option>{% endfor %}</select>
+        <input type="text" name="esc_notes" placeholder="Notes for the team" style="flex:0 1 220px">
+        <button class="refer" formaction="{{ url_for('refer', pid=p.id) }}" title="Parks it in the Escalated queue. No CRM change.">Refer for review</button>
+      {% else %}
+        <button formaction="{{ url_for('return_to_queue', pid=p.id) }}" title="Back to the review queue. No CRM change.">Return to review queue</button>
+      {% endif %}
+    </div>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>

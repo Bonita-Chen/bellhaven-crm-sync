@@ -1,0 +1,46 @@
+[
+ {
+  "contact_id": "DEMO-C-01",
+  "account_id": "DEMO-ACC-01",
+  "name": "Joan Reyes",
+  "title": "Administrator",
+  "email": "",
+  "phone": "",
+  "is_active": true,
+  "created_by_candidate": false,
+  "updated_at": "2026-01-01 00:00:00Z"
+ },
+ {
+  "contact_id": "DEMO-C-02",
+  "account_id": "DEMO-ACC-13A",
+  "name": "Dana Whitt",
+  "title": "Admissions Director",
+  "email": "",
+  "phone": "",
+  "is_active": true,
+  "created_by_candidate": false,
+  "updated_at": "2026-01-01 00:00:00Z"
+ },
+ {
+  "contact_id": "DEMO-C-03",
+  "account_id": "DEMO-ACC-13B",
+  "name": "Martin Osei",
+  "title": "Administrator",
+  "email": "",
+  "phone": "",
+  "is_active": true,
+  "created_by_candidate": false,
+  "updated_at": "2026-01-01 00:00:00Z"
+ },
+ {
+  "contact_id": "DEMO-C-04",
+  "account_id": "DEMO-ACC-21A",
+  "name": "Paula Grant",
+  "title": "Business Office Manager",
+  "email": "",
+  "phone": "",
+  "is_active": true,
+  "created_by_candidate": false,
+  "updated_at": "2026-01-01 00:00:00Z"
+ }
+]

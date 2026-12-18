@@ -1,0 +1,43 @@
+# Alternative to cron: run the pipeline daily on GitHub Actions.
+# To enable, move this file to .github/workflows/daily-sync.yml
+# Not live for this exercise. The proposal store is a SQLite file, so this workflow
+# carries it between runs with actions/cache; in production the store (and the
+# review app) would point at a shared database instead.
+name: daily-bellhaven-sync
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # 11:17 UTC daily
+  workflow_dispatch: {}
+
+concurrency:
+  group: bellhaven-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Restore proposal store
+        uses: actions/cache/restore@v4
+        with:
+          path: data/assessment/state.db
+          key: state-${{ github.run_id }}
+          restore-keys: state-
+      - name: Run pipeline (scrape, match, queue proposals; no CRM writes)
+        env:
+          BELLHAVEN_MODE: assessment
+          CRM_API_TOKEN: ${{ secrets.CRM_API_TOKEN }}
+        run: python -m bellhaven_sync.pipeline
+      - name: Save proposal store
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/assessment/state.db
+          key: state-${{ github.run_id }}

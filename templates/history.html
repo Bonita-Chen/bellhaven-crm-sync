@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_progress.html" %}
+<div class="bar">
+  <h2 style="margin:0 8px 0 0">Decisions</h2>
+  <a class="chip {{ 'active' if not status }}" href="{{ url_for('history') }}">All</a>
+  {% for s in ['approved','rejected','overridden','partial','failed','stale','superseded'] %}
+    <a class="chip {{ 'active' if status == s }}" href="{{ url_for('history', status=s) }}">{{ s|capitalize }}</a>
+  {% endfor %}
+</div>
+<table>
+  <tr><th style="width:50px">#</th><th style="width:auto">Proposal</th><th style="width:100px">Review status</th><th style="width:140px">When (UTC)</th><th style="width:auto">Reviewed by</th><th style="width:auto">Reason / note</th><th style="width:auto">CRM result</th></tr>
+  {% for p in proposals %}
+  <tr>
+    <td><a href="{{ url_for('detail', pid=p.id) }}">{{ p.id }}</a></td>
+    <td>{{ p.title }}<div class="sub">{{ p.category }}{% if p.origin == 'override' %} · override of <a href="{{ url_for('detail', pid=p.parent_proposal_id) }}">#{{ p.parent_proposal_id }}</a>{% endif %}</div></td>
+    <td class="status {{ p.status }}">{{ p.status }}</td>
+    <td class="sub">{{ p.decided_at }}</td>
+    <td class="sub">{% for name, action in who.get(p.id, []) %}<span class="by-human">{{ name }}</span> · {{ action }}{% if not loop.last %} →<br>{% endif %}{% else %}<span class="by-system">System (no human decision)</span>{% endfor %}</td>
+    <td class="sub">{% if p.reject_reason %}<b>{{ p.reject_reason }}</b><br>{% endif %}{% if p.override_reason %}<b>Override:</b> {{ p.override_reason }}<br>{% endif %}{{ p.reviewer_note or '' }}</td>
+    <td class="sub">
+      {% if p.result and p.result.log %}
+        {% for e in p.result.log %}step {{ e.step }}: {{ e.op }} <a href="{{ crm_url(e.account_id) }}" target="_blank">{{ e.account_id }}</a>{% if e.skipped %} ({{ e.skipped }}){% endif %}{% if e.verified %} ✓ verified{% endif %}<br>{% endfor %}
+      {% endif %}
+      {% if p.result and p.result.error %}<span style="color:var(--err)">{{ p.result.error }}</span>{% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="7">No decisions yet.</td></tr>{% endfor %}
+</table>
+
+<h2>Pipeline runs</h2>
+<table>
+  <tr><th style="width:50px">Run</th><th style="width:auto">Finished (UTC)</th><th style="width:auto">Communities</th><th style="width:auto">CRM accounts</th><th style="width:auto">Clean matches</th><th style="width:auto">Result</th><th style="width:auto">Off-website check</th></tr>
+  {% for r in runs %}
+  <tr><td>{{ r.id }}</td><td>{{ r.finished_at or 'did not finish' }}</td><td>{{ r.sites }}</td><td>{{ r.accounts }}</td><td>{{ r.clean_matches }}</td><td>{{ r.message }}</td><td>{{ 'on' if r.off_website_enabled else 'skipped' }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
